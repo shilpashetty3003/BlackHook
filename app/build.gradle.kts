@@ -60,6 +60,11 @@ android {
 
 dependencies {
 
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.activity)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.runtime)
     compileOnly("de.robv.android.xposed:api:82")
     val nav_version = "2.9.6"
     implementation("androidx.navigation:navigation-compose:$nav_version")

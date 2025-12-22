@@ -2,19 +2,60 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+<!--    <queries>-->
+<!--        <intent>-->
+<!--            <action android:name="android.intent.action.MAIN" />-->
+<!--        </intent>-->
+<!--    </queries>-->
+
+    <permission
+        android:name="com.example.blackhook.cipher.provider.READ"
+        android:protectionLevel="normal" />
+
+    <permission
+        android:name="com.example.blackhook.cipher.provider.WRITE"
+        android:protectionLevel="normal" />
+
+    <!-- Android 11+ broad access -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+
+
     <application
         android:name=".SignatureApp"
-        android:directBootAware="true"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:description="@string/app_name"
+        android:directBootAware="true"
         android:fullBackupContent="@xml/backup_rules"
-        android:requestLegacyExternalStorage="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.BlackHook">
+        <activity
+            android:name=".CipherMonitorActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".CryptoActivity"
+            android:exported="true">
+            <!--            <intent-filter>-->
+            <!--                <action android:name="android.intent.action.MAIN" />-->
+
+            <!--                <category android:name="android.intent.category.LAUNCHER" />-->
+            <!--            </intent-filter>-->
+        </activity>
+
         <meta-data
             android:name="xposedmodule"
             android:value="true" />
@@ -30,18 +71,34 @@
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.BlackHook">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- <intent-filter> -->
+            <!-- <action android:name="android.intent.action.MAIN" /> -->
+
+
+            <!-- <category android:name="android.intent.category.LAUNCHER" /> -->
+            <!-- </intent-filter> -->
         </activity>
 
+        <!-- <provider -->
+        <!-- android:name=".utils.HookDataProvider" -->
+        <!-- android:authorities="com.example.blackhook.provider" -->
+        <!-- android:enabled="true" -->
+        <!-- android:exported="true" /> -->
+
+            <provider
+                android:name=".utils.CompleteCipherProvider"
+                android:authorities="com.example.blackhook.cipher.provider"
+                android:enabled="true"
+                android:exported="true"
+                android:grantUriPermissions="true" />
+
+
+        <!--        <provider-->
+        <!--            android:authorities="com.example.blackhook.aes.provider"-->
+        <!--            android:name=".utils.AESDataProvider"-->
+        <!--            android:enabled="true"-->
+        <!--            android:exported="true"/>-->
     </application>
-    <queries>
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-        </intent>
-    </queries>
 
 </manifest>
