@@ -55,7 +55,7 @@ android {
             version = "3.22.1"
         }
     }
-    ndkVersion = "23.2.8568313"
+//    ndkVersion = "23.2.8568313"
 }
 
 dependencies {
@@ -66,6 +66,9 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.runtime)
     compileOnly("de.robv.android.xposed:api:82")
+
+//    implementation("org.lsposed.lsplt:lsplt:2.1")
+
     val nav_version = "2.9.6"
     implementation("androidx.navigation:navigation-compose:$nav_version")
     implementation("com.google.accompanist:accompanist-drawablepainter:0.32.0")

@@ -1,19 +1,31 @@
 package com.example.blackhook.inject
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.net.Uri
-import com.example.blackhook.utils.CompleteCipherHook
+import android.util.Log
+import com.example.blackhook.NativeHookBridge.ensureHooksInstalled
+import com.example.blackhook.NativeHookBridge.installHooks
+import com.example.blackhook.NativeHookBridge.runDiagnostics
+import dalvik.system.DexFile
 import de.robv.android.xposed.IXposedHookLoadPackage
 import de.robv.android.xposed.XC_MethodHook
+import de.robv.android.xposed.XC_MethodReplacement
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
 import de.robv.android.xposed.callbacks.XC_LoadPackage
+import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam
+import java.io.IOException
+import java.lang.reflect.Constructor
+import java.lang.reflect.Method
 
 
 class XposedInit : IXposedHookLoadPackage {
 
 
     private val TARGET_CIPHER_CLASS = "javax.crypto.Cipher"
+    val TAG = "XposedInit"
+    private var hooksInstalled = false
 
     companion object {
 
@@ -24,55 +36,34 @@ class XposedInit : IXposedHookLoadPackage {
     }
 
 
-    @SuppressLint("NewApi")
-    override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam?) {
+    override fun handleLoadPackage(lpparam: LoadPackageParam) {
 
-//        if (lpparam!!.processName != lpparam.packageName) return
 
-        if (lpparam!!.packageName == "com.example.blackhook" || lpparam.packageName == "android") return
+        if (!lpparam.packageName.equals("com.example.mybank")) return
 
-        XposedBridge.log("66 ${lpparam.packageName}")
 
-        System.loadLibrary("blackhook")
-        hookCountDownTimer(lpparam)
-//        try {
-//            hookApplicationCreation(lpparam)
-//        } catch (e: Exception) {
-//            XposedBridge.log("Base64Hook Error: ${e.message}")
-//        }
-    }
-
-    fun hookCountDownTimer(lpparam: XC_LoadPackage.LoadPackageParam){
-        XposedHelpers.findAndHookConstructor(
-            "android.os.CountDownTimer", lpparam.classLoader,
-            Long::class.javaPrimitiveType, Long::class.javaPrimitiveType,
-            object : XC_MethodHook() {
-                @Throws(Throwable::class)
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    val originalMillis = param.args[0] as Long
-                    val newMillis = 100000L
-                    param.args[0] = newMillis
-                    XposedBridge.log("CountDownTimer hooked: " + originalMillis + " -> " + newMillis)
-                }
-            }
-        )
-    }
-
-    private fun hookApplicationCreation(lpparam: XC_LoadPackage.LoadPackageParam) {
         XposedHelpers.findAndHookMethod(
             "android.app.Application",
             lpparam.classLoader,
             "onCreate",
             object : XC_MethodHook() {
-                override fun afterHookedMethod(param: MethodHookParam) {
+                @Throws(Throwable::class)
+                override fun beforeHookedMethod(param: MethodHookParam?) {
+                    XposedBridge.log(
+                        "[MyHooks] Application.onCreate — "
+                                + "checking if hooks already installed"
+                    )
+                    System.loadLibrary("blackhook")
 
-                    val appContext = param.thisObject as android.content.Context
-                    CompleteCipherHook.initializeCompleteCipherHooks(lpparam, appContext)
-//                    Base64Hooks.hookBase64(lpparam, appContext)
+                    installHooks()
+//                    ensureHooksInstalled()
                 }
             }
         )
+
     }
+
+
 }
 
 

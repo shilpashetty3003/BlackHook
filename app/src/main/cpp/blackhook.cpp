@@ -19,7 +19,7 @@ char *fake_fgets(char *str, int n, FILE *stream) {
 
     if (strstr(str, "rwxp") != NULL) {
 
-        LOGI("Root related content detected in fgets, bypassing...");
+        LOGI("Root related content detected in fgets, bypassing.. %s", str);
         str[0] = '\0';
         return str;
     }
@@ -28,12 +28,10 @@ char *fake_fgets(char *str, int n, FILE *stream) {
 }
 
 void on_library_loaded(const char *name, void *handle) {
-    if (strstr(name, "libtool-checker.so") || strstr(name, "libtoolChecker.so")) {
-        LOGI("Trying to hook libtool Checker library :: %s", name);
-    }
+//    if (strstr(name, "libtool-checker.so") || strstr(name, "libtoolChecker.so")) {
+//        LOGI("Trying to hook libtool Checker library :: %s", name);
+//    }
 }
-
-
 
 
 FILE *fake_fopen(const char *filename, const char *mode) {
@@ -45,7 +43,7 @@ FILE *fake_fopen(const char *filename, const char *mode) {
 extern "C" [[gnu::visibility("default")]] [[gnu::used]]
 NativeOnModuleLoaded native_init(const NativeAPIEntries *entries) {
     hook_func = entries->hook_func;
-    hook_func((void *) fopen, (void *) fake_fopen, (void **) &original_fopen);
+//    hook_func((void *) fopen, (void *) fake_fopen, (void **) &original_fopen);
     hook_func((void *) fgets, (void *) fake_fgets, (void **) &original_fgets);
     return on_library_loaded;
 }
